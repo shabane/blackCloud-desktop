@@ -1,0 +1,7 @@
+build/bin/
+dist/
+.DS_Store
+*.exe
+*.app
+*.zip
+*.tar.gz

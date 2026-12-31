@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "blackCloud",
+  "outputfilename": "blackcloud-desktop",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "blackCloud"
+  },
+  "info": {
+    "companyName": "blackCloud",
+    "productName": "blackCloud Desktop",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright © blackCloud",
+    "comments": "Native DoH Desktop Client for blackCloud"
+  }
+}
