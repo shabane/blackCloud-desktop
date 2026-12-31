@@ -726,27 +726,15 @@
       const chosen = nodes.find(function (n) {
         return n.slug === select.value;
       });
-      if (chosen) {
+      if (!chosen) return;
+      if (state.connected) {
+        handleSelectCountryNode(chosen, select);
+      } else {
         handleSelectCountryRadio(chosen);
       }
     });
 
-    const connectBtn = document.createElement("button");
-    connectBtn.type = "button";
-    connectBtn.className = "btn btn-primary btn-sm";
-    connectBtn.textContent = "Connect";
-    connectBtn.disabled = state.connecting;
-    connectBtn.addEventListener("click", function () {
-      const chosen =
-        nodes.find(function (n) {
-          return n.slug === select.value;
-        }) || nodes[0];
-      if (chosen) {
-        handleSelectCountryNode(chosen, connectBtn);
-      }
-    });
-
-    row.append(select, connectBtn);
+    row.append(select);
     container.appendChild(row);
   }
 
