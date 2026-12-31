@@ -61,6 +61,7 @@ type AccountInfo struct {
 	Label            string        `json:"label"`
 	Active           bool          `json:"active"`
 	PlanMode         string        `json:"plan_mode"`
+	DaysRemaining    int           `json:"days_remaining"`
 	QuotaBytes       int64         `json:"quota_bytes"`
 	UsedBytes        int64         `json:"used_bytes"`
 	RemainingBytes   int64         `json:"remaining_bytes"`
@@ -101,6 +102,7 @@ type mePayload struct {
 	Label            string        `json:"label"`
 	Active           bool          `json:"active"`
 	PlanMode         string        `json:"plan_mode"`
+	DaysRemaining    int           `json:"days_remaining"`
 	QuotaBytes       int64         `json:"quota_bytes"`
 	UsedBytes        int64         `json:"used_bytes"`
 	RemainingBytes   int64         `json:"remaining_bytes"`
@@ -1061,6 +1063,7 @@ func decodeMeResponse(serverURL, token string, resp *http.Response) (AccountInfo
 		Label:            payload.Label,
 		Active:           payload.Active,
 		PlanMode:         strings.TrimSpace(payload.PlanMode),
+		DaysRemaining:    payload.DaysRemaining,
 		QuotaBytes:       payload.QuotaBytes,
 		UsedBytes:        payload.UsedBytes,
 		RemainingBytes:   remaining,

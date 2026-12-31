@@ -813,7 +813,9 @@
     const quotaEmpty = $("quota-empty-state");
     const quotaContent = $("quota-content");
 
+    const expiredBanner = $("expired-banner");
     if (!loggedIn) {
+      if (expiredBanner) expiredBanner.classList.add("hidden");
       detailsCard.classList.add("hidden");
       if (loginForm) loginForm.classList.remove("hidden");
       quotaPctEl.classList.add("hidden");
@@ -838,18 +840,37 @@
       labelPill.classList.add("hidden");
     }
 
+    const isExpired = acc.plan_mode === "expired";
+    const isTimePlan = acc.plan_mode === "time" && Boolean(acc.active);
+    const daysLeft = Number(acc.days_remaining) || 0;
     const isUnlimited =
-      acc.plan_mode === "unlimited" ||
-      (!acc.active && !acc.expires_at && !(Number(acc.quota_bytes) > 0));
+      !isExpired &&
+      !isTimePlan &&
+      (acc.plan_mode === "unlimited" ||
+        (!acc.active && !acc.expires_at && !(Number(acc.quota_bytes) > 0)));
 
-    $("acc-expires").textContent = acc.expires_at
-      ? "Expires " + formatShortDate(acc.expires_at)
-      : (isUnlimited ? "Unlimited access" : "No expiry set");
+    if (expiredBanner) {
+      expiredBanner.classList.toggle("hidden", !isExpired);
+    }
+
+    $("acc-expires").textContent = isExpired
+      ? (acc.expires_at ? "Expired on " + formatShortDate(acc.expires_at) : "Subscription expired")
+      : acc.expires_at
+        ? "Expires " + formatShortDate(acc.expires_at)
+        : (isUnlimited ? "Unlimited access" : "No expiry set");
 
     const activeBadge = $("account-active-badge");
     const activeDot = $("account-active-dot");
     const activeText = $("account-active-text");
-    if (acc.active) {
+    if (isExpired) {
+      activeBadge.className = "pill pill-error";
+      activeDot.className = "status-dot is-error";
+      activeText.textContent = "Expired";
+    } else if (isTimePlan) {
+      activeBadge.className = "pill pill-success";
+      activeDot.className = "status-dot is-online";
+      activeText.textContent = "Active · " + String(daysLeft) + "d left";
+    } else if (acc.active) {
       activeBadge.className = "pill pill-success";
       activeDot.className = "status-dot is-online";
       activeText.textContent = "Active";
@@ -871,8 +892,8 @@
     quotaContent.classList.remove("hidden");
     quotaPctEl.classList.remove("hidden");
 
-    const pct = isUnlimited ? 0 : Math.max(0, Math.min(100, Number(acc.used_percent) || 0));
-    quotaPctEl.textContent = isUnlimited ? "∞" : pct.toFixed(1) + "%";
+    const pct = (isUnlimited || isTimePlan) ? 0 : isExpired ? 100 : Math.max(0, Math.min(100, Number(acc.used_percent) || 0));
+    quotaPctEl.textContent = isExpired ? "0d" : isTimePlan ? String(daysLeft) + "d" : isUnlimited ? "∞" : pct.toFixed(1) + "%";
 
     const bar = $("quota-progressbar");
     bar.setAttribute("aria-valuenow", String(Math.round(pct)));
@@ -880,7 +901,9 @@
     const fill = $("quota-progress-fill");
     fill.style.width = pct + "%";
     fill.classList.remove("is-warning", "is-error");
-    if (!isUnlimited) {
+    if (isExpired) {
+      fill.classList.add("is-error");
+    } else if (!isUnlimited && !isTimePlan) {
       if (pct >= 90) {
         fill.classList.add("is-error");
       } else if (pct >= 70) {
@@ -888,7 +911,14 @@
       }
     }
 
-    if (isUnlimited) {
+    if (isExpired) {
+      $("quota-used-total").textContent = "Subscription Expired";
+      $("quota-left-exp").textContent = acc.expires_at ? "Expired " + formatShortDate(acc.expires_at) : "Renew in Portal";
+    } else if (isTimePlan) {
+      $("quota-used-total").textContent = String(daysLeft) + (daysLeft === 1 ? " day left" : " days left");
+      const expPart = acc.expires_at ? " • Exp " + formatShortDate(acc.expires_at) : "";
+      $("quota-left-exp").textContent = "Unlimited bandwidth" + expPart;
+    } else if (isUnlimited) {
       $("quota-used-total").textContent = "Unlimited";
       $("quota-left-exp").textContent = "No quota cap";
     } else {
@@ -2130,6 +2160,24 @@
         const banner = $("update-banner");
         if (banner) banner.classList.add("hidden");
       });
+    }
+    const btnExpiredPortal = $("btn-expired-portal");
+    if (btnExpiredPortal) {
+      btnExpiredPortal.addEventListener("click", async function () {
+        const api = getBackend();
+        const url = (state.account && state.account.server_url) || ($("cp-server-url") && $("cp-server-url").value.trim()) || "";
+        if (api && typeof api.OpenPortalURL === "function" && url) {
+          try {
+            await api.OpenPortalURL(url);
+          } catch (err) {
+            showToast(formatError(err), "error");
+          }
+        }
+      });
+    }
+    const btnExpiredDisconnect = $("btn-expired-disconnect");
+    if (btnExpiredDisconnect) {
+      btnExpiredDisconnect.addEventListener("click", handleDisconnect);
     }
 
     const api = getBackend();

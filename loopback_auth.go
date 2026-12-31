@@ -107,6 +107,22 @@ func (a *App) CancelBrowserLogin() {
 	}
 }
 
+// OpenPortalURL opens the validated BlackCloud web portal URL in the user's browser.
+func (a *App) OpenPortalURL(rawURL string) error {
+	clean, err := validateLoopbackServerURL(rawURL)
+	if err != nil {
+		return err
+	}
+	a.mu.Lock()
+	ctx := a.ctx
+	a.mu.Unlock()
+	if ctx == nil {
+		return errors.New("desktop runtime is not initialized")
+	}
+	wailsruntime.BrowserOpenURL(ctx, clean)
+	return nil
+}
+
 // StartBrowserLogin launches a temporary one-shot localhost callback server,
 // opens the BlackCloud Web Portal in the user's default browser so they can
 // sign in with Email + Password, waits for the loopback callback with their
