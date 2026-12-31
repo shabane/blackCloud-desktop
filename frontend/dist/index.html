@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>blackCloud Desktop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viewport">
+    <div class="app-window">
+
+      <!-- Compact Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#38BDF8" stroke-width="1.75" stroke-linejoin="round" fill="#111827"></path>
+              <path d="M8.5 13.5C7.67 13.5 7 12.83 7 12C7 11.24 7.57 10.61 8.31 10.51C8.69 9.07 10 8 11.55 8C13.4 8 14.9 9.5 14.9 11.35C14.9 11.42 14.9 11.49 14.89 11.56C15.53 11.79 16 12.4 16 13.12C16 14.05 15.25 14.8 14.32 14.8H8.5V13.5Z" fill="#6366F1"></path>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-name">blackCloud</span>
+            <div class="brand-status">
+              <span id="header-status-dot" class="status-dot" aria-hidden="true"></span>
+              <span id="header-dns-addr" class="mono-xs muted tabular-nums">127.0.0.1:15353</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-pill" aria-label="Primary Navigation">
+          <button type="button" class="nav-btn active" data-tab="connect" id="nav-connect" aria-current="page">Connect</button>
+          <button type="button" class="nav-btn" data-tab="account" id="nav-account">Account</button>
+          <button type="button" class="nav-btn" data-tab="stats" id="nav-stats">Stats</button>
+        </nav>
+      </header>
+
+      <!-- Main Body -->
+      <main class="main-body">
+        <div class="banner-warning hidden" id="wails-missing-banner" role="alert">
+          Wails desktop runtime was not detected. Launch via the native blackCloud Desktop binary.
+        </div>
+
+        <div class="update-banner hidden" id="update-banner" role="status">
+          <div class="update-banner-text">
+            <span class="pill pill-info">Update</span>
+            <span id="update-banner-label" class="body-sm">New version available</span>
+          </div>
+          <div class="update-banner-actions">
+            <button type="button" id="btn-banner-download" class="btn btn-primary btn-xs">Download</button>
+            <button type="button" id="btn-banner-dismiss" class="btn-icon-sm" aria-label="Dismiss update notice">&times;</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: CONNECT -->
+        <section class="tab-panel active" id="tab-connect" aria-label="Connect">
+
+          <!-- Hero Power Control -->
+          <div class="card hero-card" aria-label="Connection Status">
+            <div class="hero-top">
+              <div class="hero-info">
+                <div class="badge-row">
+                  <span id="hero-status-badge" class="pill pill-muted" role="status">
+                    <span id="hero-status-dot" class="status-dot" aria-hidden="true"></span>
+                    <span id="hero-status-label">Disconnected</span>
+                  </span>
+                  <span id="hero-iface-badge" class="pill pill-iface hidden">
+                    <svg class="icon-wifi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                      <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                      <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                      <circle cx="12" cy="20" r="1" fill="currentColor"></circle>
+                    </svg>
+                    <span id="hero-iface-label">Wi-Fi</span>
+                  </span>
+                </div>
+                <h1 id="hero-heading" class="headline-lg">Unprotected</h1>
+                <p id="hero-endpoint-host" class="mono-xs muted tabular-nums truncate">No DoH endpoint configured</p>
+              </div>
+
+              <button id="toggle-connection-btn" type="button" class="power-btn" aria-label="Connect System DNS">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v10"></path>
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="metrics-strip hero-metrics">
+              <div class="metric-cell">
+                <span class="label-sm muted">Uptime</span>
+                <span id="connect-uptime" class="mono-sm tabular-nums">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Latency</span>
+                <span id="connect-latency" class="mono-sm muted tabular-nums">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Queries</span>
+                <span id="connect-queries" class="mono-sm tabular-nums">0</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Volume</span>
+                <span id="connect-volume" class="mono-sm tabular-nums">0 B</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Firewall / Kill Switch Card -->
+          <div id="firewall-card" class="card firewall-card" aria-label="Firewall Kill Switch">
+            <div class="firewall-left">
+              <div class="firewall-title-row">
+                <svg class="firewall-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z"></path>
+                  <path d="M9 12l2 2 4-4"></path>
+                </svg>
+                <span class="headline-sm">Firewall</span>
+                <span id="firewall-status-pill" class="pill pill-muted">Off</span>
+              </div>
+              <span id="firewall-subtitle" class="body-sm muted">Sinkhole domains to 127.0.0.1 when disconnected &amp; block DNS leaks</span>
+            </div>
+            <button
+              id="firewall-toggle"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle Firewall Kill Switch"
+              class="switch"
+            >
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <!-- Live Speed Chart (visible only when connected) -->
+          <div id="speed-chart-card" class="card speed-card hidden" aria-label="Live Speed Chart">
+            <div class="speed-header">
+              <div class="check-title-group">
+                <h2 class="headline-sm">Live Speed</h2>
+                <span id="speed-qps" class="mono-xs muted tabular-nums">0 q/s</span>
+              </div>
+              <div class="speed-legend">
+                <span class="speed-pill speed-down">
+                  <span class="speed-dot speed-dot-down" aria-hidden="true"></span>
+                  <span id="speed-down-val" class="mono-xs tabular-nums">↓ 0 B/s</span>
+                </span>
+                <span class="speed-pill speed-up">
+                  <span class="speed-dot speed-dot-up" aria-hidden="true"></span>
+                  <span id="speed-up-val" class="mono-xs tabular-nums">↑ 0 B/s</span>
+                </span>
+              </div>
+            </div>
+            <div class="speed-chart-wrap">
+              <span id="speed-scale-max" class="speed-scale-label mono-xs muted tabular-nums">1.0 KB/s</span>
+              <svg id="speed-chart-svg" class="speed-chart-svg" viewBox="0 0 400 100" preserveAspectRatio="none" role="img" aria-label="Real-time download and upload speed chart">
+                <defs>
+                  <linearGradient id="grad-speed-down" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10B981" stop-opacity="0.34"></stop>
+                    <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                  <linearGradient id="grad-speed-up" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"></stop>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                </defs>
+                <line class="speed-grid-line" x1="0" y1="25" x2="400" y2="25"></line>
+                <line class="speed-grid-line" x1="0" y1="50" x2="400" y2="50"></line>
+                <line class="speed-grid-line" x1="0" y1="75" x2="400" y2="75"></line>
+                <path id="speed-area-up" class="speed-area-up" d=""></path>
+                <path id="speed-area-down" class="speed-area-down" d=""></path>
+                <path id="speed-line-up" class="speed-line-up" d=""></path>
+                <path id="speed-line-down" class="speed-line-down" d=""></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Auto Connectivity Check (visible only when connected, collapsible, open by default) -->
+          <details id="connectivity-test-card" class="card list-card collapsible-card hidden" aria-label="Connectivity Check" open>
+            <summary class="list-header collapsible-header">
+              <div class="check-title-group">
+                <h2 class="headline-sm">Connectivity Check</h2>
+                <span id="connectivity-test-summary" class="mono-xs muted tabular-nums"></span>
+              </div>
+              <div class="check-header-actions">
+                <button type="button" id="add-probe-domain-btn" class="btn btn-secondary btn-xs" title="Add domain to test" aria-label="Add domain to test">+</button>
+                <button type="button" id="retry-test-btn" class="btn btn-secondary btn-xs">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-primary" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                    <path d="M21 3v6h-6"></path>
+                  </svg>
+                  <span>Retry</span>
+                </button>
+                <span class="collapsible-chevron" aria-hidden="true">▾</span>
+              </div>
+            </summary>
+            <form id="add-probe-form" class="probe-add-form hidden" aria-label="Add test domain">
+              <input
+                id="new-probe-domain-input"
+                type="text"
+                class="input input-search mono-xs"
+                placeholder="e.g. github.com, x.com"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+              <button type="submit" class="btn btn-primary btn-xs">Add</button>
+              <button type="button" id="cancel-probe-domain-btn" class="btn btn-secondary btn-xs">Cancel</button>
+            </form>
+            <div id="connectivity-test-list" class="list-body"></div>
+          </details>
+
+        </section>
+
+        <!-- TAB 2: ACCOUNT -->
+        <section class="tab-panel" id="tab-account" aria-label="Account">
+
+          <!-- Account Details Card (Signed-In State) -->
+          <div id="account-details-card" class="card account-card hidden" aria-label="Account Details">
+            <div class="account-header">
+              <div class="account-identity">
+                <div class="avatar" aria-hidden="true">
+                  <span id="acc-avatar-initials" class="headline-sm">BC</span>
+                </div>
+                <div class="account-identity-text">
+                  <div class="account-name-row">
+                    <span id="acc-username" class="headline-md">—</span>
+                    <span id="acc-label-pill" class="label-pill hidden">—</span>
+                  </div>
+                  <span id="acc-expires" class="body-sm muted tabular-nums">Expires —</span>
+                </div>
+              </div>
+              <span id="account-active-badge" class="pill pill-success">
+                <span id="account-active-dot" class="status-dot is-online" aria-hidden="true"></span>
+                <span id="account-active-text">Active</span>
+              </span>
+            </div>
+
+            <div class="config-divider field-stack">
+              <label for="synced-doh-url" class="label-sm muted">Server DoH URL</label>
+              <div class="input-row">
+                <input id="synced-doh-url" type="text" readonly class="input mono-xs" value="">
+                <button type="button" id="btn-copy-acc-doh" class="btn btn-secondary btn-sm">Copy</button>
+              </div>
+              <div class="kv-inline">
+                <span class="label-sm muted">Relay Address</span>
+                <span id="acc-relay" class="mono-xs tabular-nums">—</span>
+              </div>
+            </div>
+
+            <div class="config-divider account-actions">
+              <button type="button" id="btn-logout" class="btn btn-destructive">Sign Out</button>
+              <button type="button" id="btn-use-server-doh" class="btn btn-primary">Use Server DoH &amp; Connect</button>
+            </div>
+          </div>
+
+          <!-- Account Server Locations (Country DoH) -->
+          <div id="account-locations-card" class="card list-card hidden" aria-label="Account Server Locations">
+            <div class="list-header">
+              <div class="check-title-group">
+                <h2 class="headline-sm">Server Locations (Country DoH)</h2>
+                <span id="account-locations-count" class="mono-xs muted tabular-nums">0</span>
+              </div>
+              <span id="account-active-location-pill" class="pill pill-primary hidden">—</span>
+            </div>
+            <div id="account-locations-list" class="list-body"></div>
+          </div>
+
+          <!-- Compact Sign-In Card -->
+          <form id="login-form" class="card signin-card" aria-label="Sign In">
+            <span class="headline-sm">Account Sign-In</span>
+
+            <div class="signin-fields">
+              <div class="field-stack-tight">
+                <button type="button" id="btn-browser-login" class="btn btn-primary" style="width:100%;">
+                  Sign in with Browser
+                </button>
+                <div id="browser-login-waiting" class="input-row hidden" style="margin-top:6px; align-items:center; justify-content:space-between;">
+                  <span class="body-sm muted">Waiting for browser sign-in…</span>
+                  <button type="button" id="btn-cancel-browser-login" class="btn btn-secondary btn-sm">Cancel</button>
+                </div>
+              </div>
+
+              <div class="config-divider" style="margin: 6px 0;">
+                <span class="body-sm muted">Or sign in with DoH token</span>
+              </div>
+
+              <div class="field-stack-tight">
+                <label for="user-token-input" class="label-sm muted">User Token</label>
+                <div class="input-row">
+                  <input
+                    id="user-token-input"
+                    type="password"
+                    class="input mono-sm"
+                    placeholder="Paste your blackCloud bearer token"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                  >
+                  <button type="button" id="toggle-token-vis" class="btn btn-secondary btn-sm">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="config-divider signin-footer">
+              <span id="stored-token-hint" class="body-sm muted truncate">Stored locally with 0600 permissions</span>
+              <button type="submit" id="btn-login" class="btn btn-secondary">Sign In with Token</button>
+            </div>
+          </form>
+
+          <!-- Advanced: Server URL & Manual DoH Profiles (Collapsed by default) -->
+          <details id="advanced-doh-details" class="advanced-fieldset">
+            <summary class="advanced-legend">
+              <span class="advanced-legend-left">
+                <span class="advanced-legend-title">Advanced</span>
+                <span class="advanced-legend-sub muted">Server URL &amp; Manual DoH Profiles</span>
+              </span>
+              <span class="advanced-chevron" aria-hidden="true">▾</span>
+            </summary>
+
+            <div class="advanced-body">
+              <div class="card signin-card" aria-label="Custom Server URL">
+                <div class="field-stack-tight">
+                  <label for="cp-server-url" class="label-sm muted">Server URL</label>
+                  <input
+                    id="cp-server-url"
+                    type="url"
+                    class="input mono-sm"
+                    value=""
+                    placeholder="https://dns.example.com"
+                    autocomplete="off"
+                    spellcheck="false"
+                  >
+                </div>
+              </div>
+              <!-- DoH Profiles Card (Multi-Profile Switcher) -->
+              <div id="profiles-card" class="card list-card" aria-label="DoH Profiles">
+                <div class="list-header">
+                  <div class="check-title-group">
+                    <h2 class="headline-sm">DoH Profiles</h2>
+                    <span id="profiles-count-badge" class="mono-xs muted tabular-nums">0</span>
+                  </div>
+                  <button type="button" id="btn-toggle-add-profile" class="btn btn-primary btn-xs">+ Add</button>
+                </div>
+
+                <!-- Add New Profile Form -->
+                <form id="add-profile-form" class="add-profile-form hidden" aria-label="Add DoH Profile">
+                  <div class="field-stack-tight">
+                    <label for="new-profile-name" class="label-sm muted">Profile Name (optional)</label>
+                    <input
+                      id="new-profile-name"
+                      type="text"
+                      class="input mono-sm"
+                      placeholder="e.g. Home, Work, Personal"
+                      autocomplete="off"
+                      spellcheck="false"
+                    >
+                  </div>
+
+                  <div class="field-stack-tight">
+                    <label for="new-profile-doh" class="label-sm muted">DoH Endpoint URL</label>
+                    <input
+                      id="new-profile-doh"
+                      type="url"
+                      class="input mono-sm"
+                      placeholder="https://dns.example.com/doh/.../dns-query"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                    >
+                  </div>
+
+                  <div class="inline-field">
+                    <label for="new-profile-local" class="label-sm muted">Local Listener</label>
+                    <input
+                      id="new-profile-local"
+                      type="text"
+                      class="input input-compact mono-xs tabular-nums"
+                      value="127.0.0.1:15353"
+                      placeholder="127.0.0.1:15353"
+                      autocomplete="off"
+                      spellcheck="false"
+                    >
+                  </div>
+
+                  <div class="switch-row">
+                    <div class="switch-copy">
+                      <span class="label-md">System DNS (127.0.0.1:53)</span>
+                      <span class="body-sm muted" title="Auto-route OS DNS on macOS, Linux, and Windows &amp; restore on disconnect">Auto-route OS DNS &amp; restore on disconnect</span>
+                    </div>
+                    <button
+                      id="new-profile-sysdns-toggle"
+                      type="button"
+                      role="switch"
+                      aria-checked="true"
+                      aria-label="Enable System DNS (127.0.0.1:53)"
+                      class="switch is-on"
+                    >
+                      <span class="switch-thumb"></span>
+                    </button>
+                  </div>
+
+                  <div class="add-profile-actions">
+                    <button type="button" id="btn-cancel-add-profile" class="btn btn-secondary btn-sm">Cancel</button>
+                    <button type="submit" id="btn-save-profile" class="btn btn-primary btn-sm">Save Profile</button>
+                  </div>
+                </form>
+
+                <!-- Saved Profiles List -->
+                <div id="profiles-list" class="list-body">
+                  <div class="list-empty body-sm muted">No DoH profiles added yet. Click "+ Add" to add one.</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- App Version & Updates -->
+          <div class="card update-card" aria-label="Application Updates">
+            <div class="update-card-row">
+              <div class="update-card-meta">
+                <span class="headline-sm">Updates</span>
+                <span id="app-version-label" class="mono-xs muted tabular-nums">v0.0.0</span>
+                <span id="update-status-text" class="body-xs muted">Reads latest release from GitHub</span>
+              </div>
+              <div class="update-card-actions">
+                <button type="button" id="btn-download-update" class="btn btn-primary btn-xs hidden">Download</button>
+                <button type="button" id="btn-check-updates" class="btn btn-secondary btn-xs">Check for Updates</button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- TAB 3: STATS & QUOTA -->
+        <section class="tab-panel" id="tab-stats" aria-label="Stats and Quota">
+
+          <!-- Quota Bar -->
+          <div class="card quota-card" aria-label="Account Quota">
+            <div class="quota-header">
+              <div class="quota-title-group">
+                <span class="headline-sm">Quota</span>
+                <span id="quota-percent-text" class="mono-xs text-primary tabular-nums hidden">0.0%</span>
+              </div>
+              <button type="button" id="refresh-stats-btn" class="btn btn-secondary btn-xs">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-primary" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                  <path d="M21 3v6h-6"></path>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div id="quota-empty-state" class="quota-empty">
+              <span class="body-sm muted">Sign in to view traffic quota &amp; expiry.</span>
+              <button type="button" id="btn-go-login" class="btn btn-secondary btn-xs">Sign In</button>
+            </div>
+
+            <div id="quota-content" class="quota-content hidden">
+              <div
+                id="quota-progressbar"
+                class="progress-track"
+                role="progressbar"
+                aria-valuenow="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Quota used"
+              >
+                <div id="quota-progress-fill" class="progress-fill" style="width: 0%;"></div>
+              </div>
+
+              <div class="quota-meta">
+                <span id="quota-used-total" class="mono-xs tabular-nums">0 B / 0 B</span>
+                <span id="quota-left-exp" class="mono-xs muted tabular-nums">0 B left</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact 4-Metric Strip -->
+          <div class="card metrics-card" aria-label="DNS Session Summary">
+            <div class="metrics-strip">
+              <div class="metric-cell">
+                <span class="label-sm muted">Queries</span>
+                <span id="stats-queries-total" class="mono-sm tabular-nums">0</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Failed</span>
+                <span id="stats-queries-failed" class="mono-sm tabular-nums">0</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Latency</span>
+                <span id="stats-latency" class="mono-sm muted tabular-nums">—</span>
+              </div>
+              <div class="metric-cell">
+                <span class="label-sm muted">Volume</span>
+                <span id="stats-bytes-total" class="mono-xs tabular-nums">0 B</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Live Query Log -->
+          <div class="card list-card" aria-label="Live DNS Query Log">
+            <div class="list-header list-header-search">
+              <input
+                id="query-log-filter"
+                type="search"
+                class="input input-search body-sm"
+                placeholder="Filter domain or IP..."
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <select id="query-log-sort" class="input input-sort body-sm" aria-label="Sort queries">
+                <option value="newest">Newest</option>
+                <option value="most_queried">Most Queried</option>
+                <option value="latency_desc">Slowest</option>
+                <option value="latency_asc">Fastest</option>
+                <option value="volume_desc">Largest</option>
+                <option value="domain_asc">Domain A–Z</option>
+              </select>
+              <button type="button" id="clear-history-btn" class="btn btn-secondary btn-xs">Clear</button>
+            </div>
+            <div id="query-log-list" class="list-body list-scroll-lg">
+              <div class="list-empty body-sm muted">No DNS queries recorded yet.</div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

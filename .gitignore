@@ -1,5 +1,5 @@
-build/bin/
-dist/
+/build/bin/
+/dist/
 .DS_Store
 *.exe
 *.app
