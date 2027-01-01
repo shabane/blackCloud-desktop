@@ -86,7 +86,7 @@
                   </span>
                 </div>
                 <h1 id="hero-heading" class="headline-lg">Unprotected</h1>
-                <p id="hero-endpoint-host" class="mono-xs muted tabular-nums truncate">No DoH endpoint configured</p>
+                <p id="hero-endpoint-host" class="mono-xs muted tabular-nums truncate">Sign in to connect</p>
               </div>
 
               <button id="toggle-connection-btn" type="button" class="power-btn" aria-label="Connect System DNS">
@@ -277,12 +277,13 @@
 
           <!-- Compact Sign-In Card -->
           <form id="login-form" class="card signin-card" aria-label="Sign In">
-            <span class="headline-sm">Account Sign-In</span>
+            <span class="headline-sm">Welcome to blackCloud</span>
+            <p class="body-sm muted" style="margin: 4px 0 10px;">Sign in or create a free account in your browser to start.</p>
 
             <div class="signin-fields">
               <div class="field-stack-tight">
                 <button type="button" id="btn-browser-login" class="btn btn-primary" style="width:100%;">
-                  Sign in with Browser
+                  Sign In / Create Account
                 </button>
                 <div id="browser-login-waiting" class="input-row hidden" style="margin-top:6px; align-items:center; justify-content:space-between;">
                   <span class="body-sm muted">Waiting for browser sign-in…</span>
@@ -290,30 +291,36 @@
                 </div>
               </div>
 
-              <div class="config-divider" style="margin: 6px 0;">
-                <span class="body-sm muted">Or sign in with DoH token</span>
-              </div>
-
-              <div class="field-stack-tight">
-                <label for="user-token-input" class="label-sm muted">User Token</label>
-                <div class="input-row">
-                  <input
-                    id="user-token-input"
-                    type="password"
-                    class="input mono-sm"
-                    placeholder="Paste your blackCloud bearer token"
-                    autocomplete="off"
-                    spellcheck="false"
-                    required
-                  >
-                  <button type="button" id="toggle-token-vis" class="btn btn-secondary btn-sm">Show</button>
+              <details class="advanced-fieldset" style="margin-top: 8px;">
+                <summary class="advanced-legend">
+                  <span class="advanced-legend-left">
+                    <span class="advanced-legend-title">Sign in with Token</span>
+                    <span class="advanced-legend-sub muted">Manual bearer token</span>
+                  </span>
+                  <span class="advanced-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="advanced-body" style="padding-top: 8px;">
+                  <div class="field-stack-tight">
+                    <label for="user-token-input" class="label-sm muted">User Token</label>
+                    <div class="input-row">
+                      <input
+                        id="user-token-input"
+                        type="password"
+                        class="input mono-sm"
+                        placeholder="Paste your blackCloud bearer token"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                      >
+                      <button type="button" id="toggle-token-vis" class="btn btn-secondary btn-sm">Show</button>
+                    </div>
+                  </div>
+                  <div class="config-divider signin-footer" style="margin-top: 8px;">
+                    <span id="stored-token-hint" class="body-sm muted truncate">Stored locally with 0600 permissions</span>
+                    <button type="submit" id="btn-login" class="btn btn-secondary">Sign In with Token</button>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="config-divider signin-footer">
-              <span id="stored-token-hint" class="body-sm muted truncate">Stored locally with 0600 permissions</span>
-              <button type="submit" id="btn-login" class="btn btn-secondary">Sign In with Token</button>
+              </details>
             </div>
           </form>
 

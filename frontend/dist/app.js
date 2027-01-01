@@ -635,18 +635,17 @@
         Boolean(state.account && state.account.logged_in && state.account.doh_url === activeDohURL);
       if (matchedNode) {
         const cc = (matchedNode.country_code || "").toUpperCase();
-        heroHost.textContent =
-          "Account • " + (cc ? cc + " • " : "") + (matchedNode.name || matchedNode.slug) + " • " + host;
+        heroHost.textContent = (cc ? cc + " · " : "") + (matchedNode.name || matchedNode.slug);
       } else if (isAccountURL) {
-        const accLabel = (state.account && (state.account.label || state.account.username)) || "Default";
-        heroHost.textContent = "Account • " + accLabel + " • " + host;
+        const accLabel = (state.account && (state.account.label || state.account.username)) || "SmartDNS";
+        heroHost.textContent = accLabel + " · SmartDNS";
       } else if (activeProfile && activeProfile.name && activeProfile.name !== host) {
-        heroHost.textContent = "Manual • " + activeProfile.name + " • " + host;
+        heroHost.textContent = activeProfile.name;
       } else {
-        heroHost.textContent = "Manual • " + host;
+        heroHost.textContent = "Custom SmartDNS";
       }
     } else {
-      heroHost.textContent = "No DoH source selected";
+      heroHost.textContent = "Sign in to connect";
     }
     heroHost.title = activeDohURL || "";
 
@@ -1744,6 +1743,7 @@
       $("user-token-input").value = "";
       $("stored-token-hint").textContent = "Token saved securely (0600 permissions)";
       showToast("Signed in as " + (acc.username || "user") + ".", "success");
+      switchTab("connect");
     } catch (err) {
       showToast(formatError(err), "error");
     } finally {
@@ -1800,11 +1800,12 @@
       } else {
         showToast("Signed in as " + signedInUser + ".", "success");
       }
+      switchTab("connect");
     } catch (err) {
       showToast(formatError(err), "error");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Sign in with Browser";
+      btn.textContent = "Sign In / Create Account";
       if (waiting) waiting.classList.add("hidden");
     }
   }
@@ -2193,6 +2194,9 @@
       }
       renderConnection(initial.connection);
       renderAccount(initial.account);
+      if (!initial.has_token) {
+        switchTab("account");
+      }
       if (state.connected) {
         runConnectivityChecks();
       }
